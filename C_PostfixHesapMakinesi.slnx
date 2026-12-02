@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="C_PostfixHesapMakinesi/C_PostfixHesapMakinesi.vcxproj" />
+  <Project Path="C_PostfixHesapMakinesi/C_PostfixHesapMakinesi.vcxproj" Id="df3e75b8-6d3e-49c8-8aea-b774a1767907" />
 </Solution>
