@@ -13,6 +13,7 @@ void islemGirdisi(char ifade[], int boyut){
 	}
 }
 
+
 int ayristirma(char ifade[], char elemanlar[][20]) {
 	int i = 0;
 	int adet = 0;
@@ -43,6 +44,25 @@ int ayristirma(char ifade[], char elemanlar[][20]) {
 	return adet;
 }
 
+// sayiMi ve ifadeMi diye fonksiyonlar olusturulacak.
+int ifadeMi(char elemanlar[][20], int index) {
+	char eleman = elemanlar[index][0];
+	if (eleman == '+' || eleman == '-' || eleman == '*' || eleman == '/' || eleman == '(' || eleman == ')' || eleman == '^') {
+		return 1;
+	}
+	return 0;
+}
+
+int sayiMi(char elemanlar[][20], int index) {
+	char eleman = elemanlar[index][0]; // burada ilk indise bakmak yeterli cunku eger ilk basamak zaten sayiysa sonrasi da sayidir.
+	if (eleman >= '0' && eleman <= '9') {
+		return 1;
+	}
+	return 0;
+}
+
+
+// stack icin olusturulan struct ve gerekli fonksionlar
 struct stack {
 	char veriler[UZUNLUK];
 	int top;
@@ -79,6 +99,63 @@ char stackCikarma(struct stack* s) {
 }
 
 
+// queue icin gerekliler
+
+struct queue {
+	char veriler[UZUNLUK][20];
+	int ilk;
+	int son;
+};
+
+void queueBelirle(struct queue* q) {
+	q->ilk = -1;
+	q->son = -1;
+}
+
+int queueDurum(struct queue* q) {
+	if(q->ilk == -1 && q->son == -1) {
+		return 1;
+	}
+	return 0;
+}
+
+void queueEkleme(struct queue* q, char eleman[20]) {
+	if (q->son == UZUNLUK - 1) {
+		printf("Kuyruk zaten dolu\n");
+		return;
+	}
+	if (q->ilk == -1) {
+		q->ilk = 0;
+	}
+	q->son++;
+
+	int i = 0;
+	for (i = 0; eleman[i] != '\0';i++) {
+		q->veriler[q->son][i] = eleman[i];
+	}
+	q->veriler[q->son][i] = '\0';
+}
+
+void queueCikarma(struct queue* q, char cikanEleman[]) {
+	if (queueDurum(q)) {
+		printf("kuyurk bos");
+		return;
+	}
+	int i = 0;
+	for (i; q->veriler[q->ilk][i] != '\0'; i++) {
+		cikanEleman[i] = q->veriler[q->ilk][i];
+	}
+	cikanEleman[i] = '\0';
+
+	q->ilk++;
+
+	if (q->ilk > q->son) {
+		q->ilk = -1;
+		q->son = -1;
+	}
+}
+
+
 
 
 int main()
@@ -106,6 +183,19 @@ int main()
 		printf("stackten cikan eleman: %c\n", stackCikarma(&s));
 	}
 
+	struct queue q;
+	queueBelirle(&q);
+	
+	for (int i = 0; i < elemanSayisi; i++) {
+		queueEkleme(&q, elemanlar[i]);
+		printf("kuyruga eklenen eleman: %s\n", elemanlar[i]);
+	}
+
+	for (int i = 0; i < elemanSayisi; i++) {
+		char cikanEleman[20];
+		queueCikarma(&q, cikanEleman);
+		printf("kuyruktan cikan eleman: %s\n", cikanEleman);
+	}
 	
 	return 0;
 
