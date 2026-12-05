@@ -47,7 +47,7 @@ int ayristirma(char ifade[], char elemanlar[][20]) {
 // sayiMi ve ifadeMi diye fonksiyonlar olusturulacak.
 int ifadeMi(char elemanlar[][20], int index) {
 	char eleman = elemanlar[index][0];
-	if (eleman == '+' || eleman == '-' || eleman == '*' || eleman == '/' || eleman == '(' || eleman == ')' || eleman == '^') {
+	if (eleman == '+' || eleman == '-' || eleman == '*' || eleman == '/' || eleman == '^') {
 		return 1;
 	}
 	return 0;
@@ -77,6 +77,16 @@ int stackDurum(struct stack* s) {
 		return 1;
 	}
 	return 0;
+}
+
+// bunu eklemek lazim cunku ekelme yaparken bi sorgu yapmamiz lazim.
+int stackPeek(struct stack* s) {
+	if (stackDurum(s)) {
+		printf("stack bos eleman yok. \n");
+		return -1;
+	}
+	int peekEleman = s->veriler[s->top];
+	return peekEleman;
 }
 
 void stackEkleme(struct stack* s, char eleman) {
@@ -153,6 +163,20 @@ void queueCikarma(struct queue* q, char cikanEleman[]) {
 		q->ilk = -1;
 		q->son = -1;
 	}
+}
+
+int ifadeDegeri(char op) {
+	int deger = 0;
+	if (op == '+' || op == '-') {
+		deger = 1;
+	}
+	else if (op == '*' || op == '/') {
+		deger = 2;
+	}
+	else if (op == '^') {
+		deger = 3;
+	}
+	return deger;
 }
 
 
