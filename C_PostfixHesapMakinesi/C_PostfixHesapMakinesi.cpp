@@ -1,4 +1,5 @@
 #include <iostream>
+#include <stdio.h>
 #define UZUNLUK 100 // char dizisinin boyutunu buradan degistirebiliriz.
 
 void islemGirdisi(char ifade[], int boyut){
@@ -21,7 +22,7 @@ int ayristirma(char ifade[], char elemanlar[][20]) {
 
 	while (ifade[i] != '\0') {
 		if (ifade[i] == ' ') {
-			ifade[i]++;
+			i++;
 		}
 		else if (ifade[i] >= '0' && ifade[i] <= '9') {
 			int j = 0;
@@ -165,6 +166,8 @@ void queueCikarma(struct queue* q, char cikanEleman[]) {
 	}
 }
 
+// ifadelere deger atama islemleri bu fonksda.
+
 int ifadeDegeri(char op) {
 	int deger = 0;
 	if (op == '+' || op == '-') {
@@ -179,14 +182,48 @@ int ifadeDegeri(char op) {
 	return deger;
 }
 
+// stack ve queue eklemler yapilacak bolum.
+
+void postfixDizme(char elemanlar[][20], int elemanSayisi, struct stack* s, struct queue* q) {
+
+	int i = 0;
+
+
+	for (int i = 0; i<elemanSayisi; i++) {
+
+		if (ifadeMi(elemanlar, i)) {
+			while (stackDurum(s) == 0 && ifadeDegeri(stackPeek(s)) >= ifadeDegeri(elemanlar[i][0])) {
+				char gecici[2];
+				gecici[0] = stackCikarma(s);
+				gecici[1] = '\0';
+				queueEkleme(q, gecici);
+			}
+			stackEkleme(s, elemanlar[i][0]);
+		}
+		else if (sayiMi(elemanlar, i)) {
+				queueEkleme(q, elemanlar[i]);
+		}
+		else
+		{
+			printf("gecersiz ifade\n");
+		}
+	}
+	while (stackDurum(s) == 0) {
+		char gecici[2];
+		gecici[0] = stackCikarma(s);
+		gecici[1] = '\0';
+		queueEkleme(q, gecici);
+	}
+}
 
 
 
 int main()
 {
+	/*
 	char ifade[UZUNLUK]; // ilk olarak islemleri alacak bir char dizisi tanimliyoruz.
 	char elemanlar[100][20];
-
+		
 	islemGirdisi(ifade,	UZUNLUK);
 	printf("ifademiz:%s\n", ifade);
 	int elemanSayisi = ayristirma(ifade, elemanlar);
@@ -220,7 +257,31 @@ int main()
 		queueCikarma(&q, cikanEleman);
 		printf("kuyruktan cikan eleman: %s\n", cikanEleman);
 	}
-	
+	*/
+
+	char ifade[UZUNLUK]; // ilk olarak islemleri alacak bir char dizisi tanimliyoruz.
+	char elemanlar[100][20];
+	islemGirdisi(ifade, UZUNLUK);
+	int elemanSayisi = ayristirma(ifade, elemanlar);
+
+
+	struct stack s;
+	stackBelirle(&s);
+
+	struct queue q;
+	queueBelirle(&q);
+
+	postfixDizme(elemanlar, elemanSayisi, &s, &q);
+
+	printf("\nPostfix ciktisi: ");
+	while (queueDurum(&q) == 0) {
+		char cikanEleman[20];
+		queueCikarma(&q, cikanEleman);
+		printf("%s ", cikanEleman);
+	}
+	printf("\n");
+
+
 	return 0;
 
 
