@@ -203,8 +203,24 @@ void postfixDizme(char elemanlar[][20], int elemanSayisi, struct stack* s, struc
 		else if (sayiMi(elemanlar, i)) {
 				queueEkleme(q, elemanlar[i]);
 		}
-		else
-		{
+		else if (elemanlar[i][0] == '(') {
+			stackEkleme(s, elemanlar[i][0]);
+		}
+		else if (elemanlar[i][0] == ')') {
+			while (stackDurum(s) == 0 && stackPeek(s) != '(') {
+				char gecici[2];
+				gecici[0] = stackCikarma(s);
+				gecici[1] = '\0';
+				queueEkleme(q, gecici);
+			}
+			if (stackDurum(s) == 0 && stackPeek(s) == '(') {
+				stackCikarma(s);
+			}
+			else {
+				printf("gecersiz ifade\n");
+			}
+		}
+		else {
 			printf("gecersiz ifade\n");
 		}
 	}
