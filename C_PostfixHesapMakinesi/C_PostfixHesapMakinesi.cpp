@@ -232,6 +232,42 @@ void postfixDizme(char elemanlar[][20], int elemanSayisi, struct stack* s, struc
 	}
 }
 
+// hesaplama icin stack olusturdum.
+struct hesaplamaStack {
+	double veriler[UZUNLUK];
+	int top;
+};
+
+void hesaplamaStackBelirle(struct hesaplamaStack* hs) {
+	hs->top = -1;
+}
+
+void hesaplamaStackEkleme(struct hesaplamaStack* hs, double eleman) {
+	if (hs->top == UZUNLUK - 1) {
+		printf("Hesaplama stacki doldu, daha ekleme yapamazsin.\n");
+		return;
+	}
+	hs->top++;
+	hs->veriler[hs->top] = eleman;
+}
+
+double hesaplamaStackCikarma(struct hesaplamaStack* hs) {
+	if (hs->top == -1) {
+		printf("Hesaplama stackinde cikartilacak eleman yok.\n");
+		return 0;
+	}
+	double cikanEleman = hs->veriler[hs->top];
+	hs->top--;
+	return cikanEleman;
+}
+
+double ifadetoInt(char metin[]) {
+	double sonuc = 0;
+	for (int i = 0; metin[i] != '\0'; i++) {
+		sonuc = sonuc * 10 + (metin[i] - '0');
+	}
+	return sonuc;
+}
 
 
 int main()
