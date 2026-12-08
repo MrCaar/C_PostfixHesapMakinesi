@@ -270,6 +270,71 @@ double ifadetoInt(char metin[]) {
 }
 
 
+double postfixHesapla(struct queue* q) {
+	struct hesaplamaStack hs;
+	hesaplamaStackBelirle(&hs);
+
+	while (queueDurum(q) == 0) {
+		char eleman[20];
+		queueCikarma(q, eleman);
+		if (eleman[0] >= '0' && eleman[0] <= '9') {
+			double hesaplananSayi = ifadetoInt(eleman);
+			hesaplamaStackEkleme(&hs, hesaplananSayi);
+		}
+		else{
+			switch (eleman[0]) {
+			case '+':
+				{
+					double sayi2 = hesaplamaStackCikarma(&hs);
+					double sayi1 = hesaplamaStackCikarma(&hs);
+					hesaplamaStackEkleme(&hs, sayi1 + sayi2);
+				}
+				break;
+			case '-':
+				{
+					double sayi2 = hesaplamaStackCikarma(&hs);
+					double sayi1 = hesaplamaStackCikarma(&hs);
+					hesaplamaStackEkleme(&hs, sayi1 - sayi2);
+				}
+				break;
+			case '*':
+				{
+					double sayi2 = hesaplamaStackCikarma(&hs);
+					double sayi1 = hesaplamaStackCikarma(&hs);
+					hesaplamaStackEkleme(&hs, sayi1 * sayi2);
+				}
+				break;
+			case '/':
+				{
+					double sayi2 = hesaplamaStackCikarma(&hs);
+					double sayi1 = hesaplamaStackCikarma(&hs);
+					if (sayi2 == 0) {
+						printf("Hata: Sifira bolme hatasi.\n");
+						return 0;
+					}
+					hesaplamaStackEkleme(&hs, sayi1 / sayi2);
+				}
+				break;
+			case '^':
+			{
+				double sayi2 = hesaplamaStackCikarma(&hs);
+				double sayi1 = hesaplamaStackCikarma(&hs);
+				double sonuc = 1;
+				for (int i = 0; i < sayi2; i++) {
+					sonuc *= sayi1;
+				}
+				hesaplamaStackEkleme(&hs, sonuc);
+			}
+			break;
+			default:
+				printf("Gecersiz operator: %c\n", eleman[0]);
+				return 0;
+			}
+		}
+	}
+	return hesaplamaStackCikarma(&hs);
+}
+
 int main()
 {
 	/*
@@ -326,12 +391,15 @@ int main()
 	postfixDizme(elemanlar, elemanSayisi, &s, &q);
 
 	printf("\nPostfix ciktisi: ");
-	while (queueDurum(&q) == 0) {
-		char cikanEleman[20];
-		queueCikarma(&q, cikanEleman);
-		printf("%s ", cikanEleman);
+	if (queueDurum(&q) == 0) {
+		for (int i = q.ilk; i <= q.son; i++) {
+			printf("%s ", q.veriler[i]);
+		}
 	}
 	printf("\n");
+
+	double sonuc = postfixHesapla(&q);
+	printf("Sonuc: %.2f\n", sonuc);
 
 
 	return 0;
