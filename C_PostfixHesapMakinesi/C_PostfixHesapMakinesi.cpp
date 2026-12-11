@@ -1,10 +1,19 @@
-#include <iostream>
-#include <stdio.h>
-#define UZUNLUK 100 // char dizisinin boyutunu buradan degistirebiliriz.
+/* 2616002903 Nebi SEYYAR */
+/*  PROGRAM HAKKINDA BILGILER
+- Ondalikli sayilar icin, yerine.kullanilmasi gerekmektedir.
+- Ekranda islemler kalabaliklastiktan sonra cls ile temizleyebilirsiniz.
+- Programdan cikmak icin q veya Q tusuna basiniz.
+*/
 
-void islemGirdisi(char ifade[], int boyut){
+#include <stdio.h>
+#include <stdlib.h>
+#define UZUNLUK 100 // char dizisinin boyutunu buradan degistirebiliriz.
+int hata = 0; // hata kontrolu icin global bir degisken olusturdum.
+
+void islemGirdisi(char ifade[], int boyut) {
 	printf("islem gir:");
 	fgets(ifade, boyut, stdin);
+	printf("--------------------------------------------------\n");
 
 	for (int i = 0; ifade[i] != '\0'; i++) {
 		if (ifade[i] == '\n') { // enter'dan kaynaklanan '\n' karakterini \0 ile degistiriyoruz cunku tokanizasyon islemlerinde daha temiz bir sonuc elde etmek istiyorum.
@@ -14,7 +23,7 @@ void islemGirdisi(char ifade[], int boyut){
 	}
 }
 
-
+// ayristirma fonksiyonu tokenizasyon islemi yapmaktadir. Fonksiyon, ifadenin her bir elemanini ayistirip elemanlar dizisini parca parca seklinda atmaktadir.
 int ayristirma(char ifade[], char elemanlar[][20]) {
 	int i = 0;
 	int adet = 0;
@@ -26,7 +35,8 @@ int ayristirma(char ifade[], char elemanlar[][20]) {
 		}
 		else if (ifade[i] >= '0' && ifade[i] <= '9') {
 			int j = 0;
-			while (ifade[i] >= '0' && ifade[i] <= '9') {
+			// buradaki while'a almamizin sebebi birden fazla basamakli sayilari da birbirinden ayirmasin diye.
+			while ((ifade[i] >= '0' && ifade[i] <= '9') || ifade[i] == '.') { // burada . nokta eklememin sebebi ondalikli sayilarida desteklemesi icin.
 				elemanlar[adet][j] = ifade[i];
 				i++;
 				j++;
@@ -45,7 +55,7 @@ int ayristirma(char ifade[], char elemanlar[][20]) {
 	return adet;
 }
 
-// sayiMi ve ifadeMi diye fonksiyonlar olusturulacak.
+// sayiMi ve ifadeMi seklinde olusturulan fonksiyonlar, ayristirilmis olan elemanlarin sayi mi yoksa operator mu oldugunu bize dondurecek.
 int ifadeMi(char elemanlar[][20], int index) {
 	char eleman = elemanlar[index][0];
 	if (eleman == '+' || eleman == '-' || eleman == '*' || eleman == '/' || eleman == '^') {
@@ -63,7 +73,7 @@ int sayiMi(char elemanlar[][20], int index) {
 }
 
 
-// stack icin olusturulan struct ve gerekli fonksionlar
+// stack icin olusturulan struct ve gerekli fonksionlar, bu fonks sayesinde karsilastirma ekleme ve cikarma islemlerini yapabilecegiz.
 struct stack {
 	char veriler[UZUNLUK];
 	int top;
@@ -74,7 +84,7 @@ void stackBelirle(struct stack* s) {
 }
 
 int stackDurum(struct stack* s) {
-	if (s->top == -1){
+	if (s->top == -1) {
 		return 1;
 	}
 	return 0;
@@ -110,7 +120,7 @@ char stackCikarma(struct stack* s) {
 }
 
 
-// queue icin gerekliler
+// queue icin gerekliler, queue genellikle sayilarin tutulmasi icin kullanilacak bolum.
 
 struct queue {
 	char veriler[UZUNLUK][20];
@@ -124,7 +134,7 @@ void queueBelirle(struct queue* q) {
 }
 
 int queueDurum(struct queue* q) {
-	if(q->ilk == -1 && q->son == -1) {
+	if (q->ilk == -1 && q->son == -1) {
 		return 1;
 	}
 	return 0;
@@ -167,6 +177,7 @@ void queueCikarma(struct queue* q, char cikanEleman[]) {
 }
 
 // ifadelere deger atama islemleri bu fonksda.
+// postfix dizme islemlerin sonucunda parantezler bulunmuyor, ondan dolayi ona deger vermedik.
 
 int ifadeDegeri(char op) {
 	int deger = 0;
@@ -188,11 +199,26 @@ void postfixDizme(char elemanlar[][20], int elemanSayisi, struct stack* s, struc
 
 	int i = 0;
 
+	if (elemanSayisi == 0) {
+		hata = 1;
+		return;
+	}
+	if (ifadeMi(elemanlar, 0) || ifadeMi(elemanlar, elemanSayisi - 1)) {
+		printf("Hata: Ifade operator ile baslayamaz veya bitemez.\n");
+		hata = 1;
+		return;
+	}
 
-	for (int i = 0; i<elemanSayisi; i++) {
+	for (int i = 0; i < elemanSayisi; i++) {
 
 		if (ifadeMi(elemanlar, i)) {
-			while (stackDurum(s) == 0 && ifadeDegeri(stackPeek(s)) >= ifadeDegeri(elemanlar[i][0])) {
+			if (i + 1 < elemanSayisi && ifadeMi(elemanlar, i + 1)) {
+				printf("Hata: Ardisik operator kullanimi.\n");
+				hata = 1;
+				return;
+			}
+			while (stackDurum(s) == 0 && ((elemanlar[i][0] != '^' && ifadeDegeri(stackPeek(s)) >= ifadeDegeri(elemanlar[i][0])) ||
+				(elemanlar[i][0] == '^' && ifadeDegeri(stackPeek(s)) > ifadeDegeri(elemanlar[i][0])))) { // ussun ussu dogru alinmasi icin.
 				char gecici[2];
 				gecici[0] = stackCikarma(s);
 				gecici[1] = '\0';
@@ -201,7 +227,7 @@ void postfixDizme(char elemanlar[][20], int elemanSayisi, struct stack* s, struc
 			stackEkleme(s, elemanlar[i][0]);
 		}
 		else if (sayiMi(elemanlar, i)) {
-				queueEkleme(q, elemanlar[i]);
+			queueEkleme(q, elemanlar[i]);
 		}
 		else if (elemanlar[i][0] == '(') {
 			stackEkleme(s, elemanlar[i][0]);
@@ -218,17 +244,44 @@ void postfixDizme(char elemanlar[][20], int elemanSayisi, struct stack* s, struc
 			}
 			else {
 				printf("gecersiz ifade\n");
+				hata = 1;
+				return;
 			}
 		}
 		else {
 			printf("gecersiz ifade\n");
+			hata = 1;
+			return;
 		}
+
+		printf("> Ifade : %s -> Queue: ", elemanlar[i]);
+		if (queueDurum(q) == 0) {
+			for (int k = q->ilk; k <= q->son; k++) {
+				printf("%s", q->veriler[k]);
+				if (k < q->son) printf(", ");
+			}
+		}
+		printf("\n");
 	}
 	while (stackDurum(s) == 0) {
+		if (stackPeek(s) == '(') {
+			printf("Hata: Kapanmamis parantez var.\n");
+			hata = 1;
+			return;
+		}
 		char gecici[2];
 		gecici[0] = stackCikarma(s);
 		gecici[1] = '\0';
 		queueEkleme(q, gecici);
+
+		printf("> Stack Bosalt -> Queue: ");
+		if (queueDurum(q) == 0) {
+			for (int k = q->ilk; k <= q->son; k++) {
+				printf("%s", q->veriler[k]);
+				if (k < q->son) printf(", ");
+			}
+		}
+		printf("\n");
 	}
 }
 
@@ -263,8 +316,20 @@ double hesaplamaStackCikarma(struct hesaplamaStack* hs) {
 
 double ifadetoInt(char metin[]) {
 	double sonuc = 0;
+	double ondalik = 0.1;
+	int noktaVar = 0;
+
 	for (int i = 0; metin[i] != '\0'; i++) {
-		sonuc = sonuc * 10 + (metin[i] - '0');
+		if (metin[i] == '.') {
+			noktaVar = 1;
+		}
+		else if (noktaVar == 0) {
+			sonuc = sonuc * 10 + (metin[i] - '0');
+		}
+		else {
+			sonuc = sonuc + (metin[i] - '0') * ondalik;
+			ondalik = ondalik * 0.1;
+		}
 	}
 	return sonuc;
 }
@@ -280,41 +345,51 @@ double postfixHesapla(struct queue* q) {
 		if (eleman[0] >= '0' && eleman[0] <= '9') {
 			double hesaplananSayi = ifadetoInt(eleman);
 			hesaplamaStackEkleme(&hs, hesaplananSayi);
+			printf("> Ifade : %s -> Stack: ", eleman);
+			for (int k = 0; k <= hs.top; k++) {
+				printf("%.2f", hs.veriler[k]); // 2f yazmasinin sebebi ondalikli sayilari 2 basamakli gostermek icin.
+				if (k < hs.top) printf(", ");
+			}
+			printf("\n");
 		}
-		else{
+		else {
 			switch (eleman[0]) {
 			case '+':
-				{
-					double sayi2 = hesaplamaStackCikarma(&hs);
-					double sayi1 = hesaplamaStackCikarma(&hs);
-					hesaplamaStackEkleme(&hs, sayi1 + sayi2);
-				}
-				break;
+			{
+				double sayi2 = hesaplamaStackCikarma(&hs);
+				double sayi1 = hesaplamaStackCikarma(&hs);
+				hesaplamaStackEkleme(&hs, sayi1 + sayi2);
+				printf("> Ifade : + -> %.2f + %.2f = %.2f", sayi1, sayi2, sayi1 + sayi2);
+			}
+			break;
 			case '-':
-				{
-					double sayi2 = hesaplamaStackCikarma(&hs);
-					double sayi1 = hesaplamaStackCikarma(&hs);
-					hesaplamaStackEkleme(&hs, sayi1 - sayi2);
-				}
-				break;
+			{
+				double sayi2 = hesaplamaStackCikarma(&hs);
+				double sayi1 = hesaplamaStackCikarma(&hs);
+				hesaplamaStackEkleme(&hs, sayi1 - sayi2);
+				printf("> Ifade : - -> %.2f - %.2f = %.2f", sayi1, sayi2, sayi1 - sayi2);
+			}
+			break;
 			case '*':
-				{
-					double sayi2 = hesaplamaStackCikarma(&hs);
-					double sayi1 = hesaplamaStackCikarma(&hs);
-					hesaplamaStackEkleme(&hs, sayi1 * sayi2);
-				}
-				break;
+			{
+				double sayi2 = hesaplamaStackCikarma(&hs);
+				double sayi1 = hesaplamaStackCikarma(&hs);
+				hesaplamaStackEkleme(&hs, sayi1 * sayi2);
+				printf("> Ifade	: * -> %.2f * %.2f = %.2f", sayi1, sayi2, sayi1 * sayi2);
+			}
+			break;
 			case '/':
-				{
-					double sayi2 = hesaplamaStackCikarma(&hs);
-					double sayi1 = hesaplamaStackCikarma(&hs);
-					if (sayi2 == 0) {
-						printf("Hata: Sifira bolme hatasi.\n");
-						return 0;
-					}
-					hesaplamaStackEkleme(&hs, sayi1 / sayi2);
+			{
+				double sayi2 = hesaplamaStackCikarma(&hs);
+				double sayi1 = hesaplamaStackCikarma(&hs);
+				if (sayi2 == 0) {
+					printf("Hata: Sifira bolme hatasi.\n");
+					return 0;
 				}
-				break;
+				hesaplamaStackEkleme(&hs, sayi1 / sayi2);
+				printf("> Ifade : / -> %.2f / %.2f = %.2f", sayi1, sayi2, sayi1 / sayi2);
+			}
+			break;
 			case '^':
 			{
 				double sayi2 = hesaplamaStackCikarma(&hs);
@@ -324,12 +399,19 @@ double postfixHesapla(struct queue* q) {
 					sonuc *= sayi1;
 				}
 				hesaplamaStackEkleme(&hs, sonuc);
+				printf("> Ifade : ^ -> %.2f ^ %.2f = %.2f", sayi1, sayi2, sonuc);
 			}
 			break;
 			default:
 				printf("Gecersiz operator: %c\n", eleman[0]);
 				return 0;
 			}
+			printf(" | Stack:");
+			for (int k = 0; k <= hs.top; k++) {
+				printf("%.2f", hs.veriler[k]);
+				if (k < hs.top) printf(", ");
+			}
+			printf("\n");
 		}
 	}
 	return hesaplamaStackCikarma(&hs);
@@ -337,70 +419,50 @@ double postfixHesapla(struct queue* q) {
 
 int main()
 {
-	/*
-	char ifade[UZUNLUK]; // ilk olarak islemleri alacak bir char dizisi tanimliyoruz.
-	char elemanlar[100][20];
-		
-	islemGirdisi(ifade,	UZUNLUK);
-	printf("ifademiz:%s\n", ifade);
-	int elemanSayisi = ayristirma(ifade, elemanlar);
-
-	printf("\nelemanlar\n");
-	for (int i = 0; i < elemanSayisi; i++) {
-		printf("elemanlar[% d] = %s\n", i, elemanlar[i]);
-	}
-
-	struct stack s;
-	stackBelirle(&s);
-	
-	for (int i = 0; i < elemanSayisi;i++) {
-		stackEkleme(&s, elemanlar[i][0]);
-		printf("stacke eklenen eleman: %c\n", elemanlar[i][0]);
-	}
-	for (int i = 0; i < elemanSayisi; i++) {
-		printf("stackten cikan eleman: %c\n", stackCikarma(&s));
-	}
-
-	struct queue q;
-	queueBelirle(&q);
-	
-	for (int i = 0; i < elemanSayisi; i++) {
-		queueEkleme(&q, elemanlar[i]);
-		printf("kuyruga eklenen eleman: %s\n", elemanlar[i]);
-	}
-
-	for (int i = 0; i < elemanSayisi; i++) {
-		char cikanEleman[20];
-		queueCikarma(&q, cikanEleman);
-		printf("kuyruktan cikan eleman: %s\n", cikanEleman);
-	}
-	*/
 
 	char ifade[UZUNLUK]; // ilk olarak islemleri alacak bir char dizisi tanimliyoruz.
 	char elemanlar[100][20];
-	islemGirdisi(ifade, UZUNLUK);
-	int elemanSayisi = ayristirma(ifade, elemanlar);
-
 
 	struct stack s;
-	stackBelirle(&s);
-
 	struct queue q;
-	queueBelirle(&q);
 
-	postfixDizme(elemanlar, elemanSayisi, &s, &q);
+	// q girilene kadar ayni program calismaya devam edecek.
+	while (1) {
+		islemGirdisi(ifade, UZUNLUK);
 
-	printf("\nPostfix ciktisi: ");
-	if (queueDurum(&q) == 0) {
-		for (int i = q.ilk; i <= q.son; i++) {
-			printf("%s ", q.veriler[i]);
+		if ((ifade[0] == 'q' && ifade[1] == '\0') || (ifade[0] == 'Q' && ifade[1] == '\0')) {
+			break;
 		}
+		else if (ifade[0] == 'c' && ifade[1] == 'l' && ifade[2] == 's') {
+			system("cls"); // karmasikligi temizlemek icin.
+			continue;
+		}
+
+		stackBelirle(&s);
+		queueBelirle(&q);
+
+		int elemanSayisi = ayristirma(ifade, elemanlar);
+
+
+		postfixDizme(elemanlar, elemanSayisi, &s, &q);
+
+		printf("\n--------------------------------------------------");
+		printf("\nPostfix ciktisi: ");
+		if (queueDurum(&q) == 0) {
+			for (int i = q.ilk; i <= q.son; i++) {
+				printf("%s ", q.veriler[i]);
+			}
+		}
+		printf("\n--------------------------------------------------\n");
+		printf("\n");
+
+		double sonuc = postfixHesapla(&q);
+		printf("Sonuc: %.2f\n", sonuc);
+		printf("--------------------------------------------------\n\n");
+
+
+
 	}
-	printf("\n");
-
-	double sonuc = postfixHesapla(&q);
-	printf("Sonuc: %.2f\n", sonuc);
-
 
 	return 0;
 
